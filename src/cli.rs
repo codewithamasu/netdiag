@@ -14,7 +14,7 @@ pub(super) fn parse(args: &[String]) -> Result<CliCommand, CliError> {
     };
 
     // change from &String to &str / slice
-    println!("{}", command.as_str());
+    // println!("{}", command.as_str());
 
     match command.as_str() {
         "--help" | "-h" => {
