@@ -5,6 +5,7 @@ pub(super) enum CliError {
     UnknownOption(String),
     UnknownCommand(String),
     UnexpectedArgument(String),
+    MissingArgument(String),
 }
 
 impl fmt::Display for CliError {
@@ -18,6 +19,9 @@ impl fmt::Display for CliError {
             }
             Self::UnexpectedArgument(argument) => {
                 write!(f, "error: unexpected argument '{}'", argument)
+            }
+            Self::MissingArgument(argument) => {
+                write!(f, "error: missing required argument '{}'", argument)
             }
         }
     }

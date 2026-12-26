@@ -27,10 +27,86 @@ pub(super) fn parse(args: &[String]) -> Result<CliCommand, CliError> {
             Ok(CliCommand::Help)
         }
 
-        "resolve" | "check" => Ok(CliCommand::PlannedCommand(command.clone())),
+        "resolve" => parse_resolve(args),
+        "check" => parse_check(args),
 
         option if option.starts_with('-') => Err(CliError::UnknownOption(command.clone())),
 
         other => Err(CliError::UnknownCommand(other.to_owned())),
+    }
+}
+fn parse_resolve(args: &[String]) -> Result<CliCommand, CliError> {
+    let Some(host) = args.get(1) else {
+        return Err(CliError::MissingArgument("<HOST>".to_owned()));
+    };
+
+    if host.starts_with('-') {
+        return Err(CliError::UnknownOption(host.clone()));
+    }
+
+    if host.is_empty() {
+        return Err(CliError::MissingArgument("<HOST>".to_owned()));
+    }
+
+    if let Some(extra) = args.get(2) {
+        return Err(classify_extra_argument(extra));
+    }
+
+    Ok(CliCommand::PlannedCommand("resolve".to_owned()))
+}
+fn parse_check(args: &[String]) -> Result<CliCommand, CliError> {
+    let Some(host) = args.get(1) else {
+        return Err(CliError::MissingArgument("<HOST>".to_owned()));
+    };
+
+    if host.starts_with('-') {
+        return Err(CliError::UnknownOption(host.clone()));
+    }
+
+    if host.is_empty() {
+        return Err(CliError::MissingArgument("<HOST>".to_owned()));
+    }
+
+    let Some(port) = args.get(2) else {
+        return Err(CliError::MissingArgument("<PORT>".to_owned()));
+    };
+
+    if port.starts_with('-') {
+        return Err(CliError::UnknownOption(port.clone()));
+    }
+
+    if port.is_empty() {
+        return Err(CliError::MissingArgument("<PORT>".to_owned()));
+    }
+
+    if let Some(option) = args.get(3) {
+        if option != "--timeout-ms" {
+            return Err(classify_extra_argument(option));
+        }
+
+        let Some(value) = args.get(4) else {
+            return Err(CliError::MissingArgument("<MS>".to_owned()));
+        };
+
+        if value.starts_with('-') {
+            return Err(CliError::UnknownOption(value.clone()));
+        }
+
+        if value.is_empty() {
+            return Err(CliError::MissingArgument("<MS>".to_owned()));
+        }
+
+        if let Some(extra) = args.get(5) {
+            return Err(classify_extra_argument(extra));
+        }
+    }
+
+    Ok(CliCommand::PlannedCommand("check".to_owned()))
+}
+fn classify_extra_argument(argument: &str) -> CliError {
+    if argument.starts_with('-') && argument != "--timeout-ms" {
+        CliError::UnknownOption(argument.to_owned())
+    } else {
+        CliError::UnexpectedArgument(argument.to_owned())
     }
 }
