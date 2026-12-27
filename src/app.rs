@@ -17,6 +17,11 @@ pub(super) fn run() -> ExitCode {
             ExitCode::FAILURE
         }
 
+        Ok(CliCommand::Resolve { host }) => {
+            output::print_resolve_not_implemented(&host);
+            ExitCode::FAILURE
+        }
+
         Err(error) => {
             output::print_error(&error);
             ExitCode::from(2)

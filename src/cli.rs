@@ -4,8 +4,8 @@ use crate::error::CliError;
 pub(super) enum CliCommand {
     Help,
     PlannedCommand(String),
+    Resolve { host: String },
 }
-
 pub(super) fn parse(args: &[String]) -> Result<CliCommand, CliError> {
     // if .first() is Some(), then save it to command,
     // else, return OK()
@@ -52,7 +52,7 @@ fn parse_resolve(args: &[String]) -> Result<CliCommand, CliError> {
         return Err(classify_extra_argument(extra));
     }
 
-    Ok(CliCommand::PlannedCommand("resolve".to_owned()))
+    Ok(CliCommand::Resolve { host: host.clone() })
 }
 fn parse_check(args: &[String]) -> Result<CliCommand, CliError> {
     let Some(host) = args.get(1) else {

@@ -29,3 +29,8 @@ pub(super) fn print_not_implemented(command: &str) {
     eprintln!("This command will be available in a later development phase.");
     eprintln!("Run 'netdiag --help' for usage information.");
 }
+pub(super) fn print_resolve_not_implemented(host: &str) {
+    eprintln!("error: DNS Resolution for '{host}' is not implemented yet");
+    eprintln!("This command will be available in a later development phase.");
+    eprintln!("Run 'netdiag --help' for usage information.");
+}
