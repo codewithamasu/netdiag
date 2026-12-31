@@ -1,5 +1,8 @@
 use crate::error::CliError;
+
 use crate::network::dns::DnsResolution;
+use crate::network::tcp::{ConnectionResult, ConnectionStatus};
+use std::time::Duration;
 
 pub(super) fn print_help() {
     println!(
@@ -50,5 +53,91 @@ IP Addresses:
 {}
 Duration: {}"#,
         dns.target, formatted_ips, formatted_duration
+    );
+}
+
+pub(super) fn print_tcp_check(
+    host: &str,
+    results: &[ConnectionResult],
+    total_duration: Duration,
+    port: u16,
+) {
+    let total_addresses = results.len();
+
+    let connected_count = results
+        .iter()
+        .filter(|result| matches!(result.status, ConnectionStatus::Connected(_)))
+        .count();
+
+    let failed_count = results
+        .iter()
+        .filter(|result| matches!(result.status, ConnectionStatus::Failed(_)))
+        .count();
+
+    let skipped_count = results
+        .iter()
+        .filter(|result| matches!(result.status, ConnectionStatus::Skipped))
+        .count();
+
+    // Kumpulkan setiap baris output ke dalam Vec<String>
+    let mut rows = Vec::with_capacity(total_addresses);
+
+    for result in results {
+        let address = result.address;
+
+        let line = match &result.status {
+            ConnectionStatus::Connected(duration) => {
+                format!(
+                    "{:<10} {}    Connected ({}ms)",
+                    "[OK]",
+                    address,
+                    duration.as_millis()
+                )
+            }
+
+            ConnectionStatus::Failed(error) => {
+                format!("{:<10} {}    {}", "[FAIL]", address, error)
+            }
+
+            ConnectionStatus::Skipped => {
+                format!(
+                    "{:<10} {}    Timeout budget exhausted",
+                    "[SKIPPED]", address
+                )
+            }
+        };
+
+        rows.push(line);
+    }
+
+    let formatted_rows = rows.join("\n");
+
+    let status = if connected_count > 0 {
+        "Reachable"
+    } else if skipped_count == total_addresses {
+        "Not Checked"
+    } else {
+        "Unreachable"
+    };
+
+    println!(
+        r#"
+NetDiag — TCP Connectivity Check
+
+Target: {host}:{port}
+Resolved: {total_addresses} addresses
+
+{formatted_rows}
+
+Summary:
+  Total addresses : {total_addresses}
+  Connected       : {connected_count}
+  Failed          : {failed_count}
+  Skipped         : {skipped_count}
+  Duration        : {total_duration_ms}ms
+
+Result: {status}
+"#,
+        total_duration_ms = total_duration.as_millis()
     );
 }

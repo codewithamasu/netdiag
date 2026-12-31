@@ -6,6 +6,8 @@ pub(super) enum CliError {
     UnknownCommand(String),
     UnexpectedArgument(String),
     MissingArgument(String),
+    InvalidPort(String),
+    InvalidTimeout(String),
 }
 
 impl fmt::Display for CliError {
@@ -22,6 +24,12 @@ impl fmt::Display for CliError {
             }
             Self::MissingArgument(argument) => {
                 write!(f, "error: missing required argument '{}'", argument)
+            }
+            Self::InvalidPort(command) => {
+                write!(f, "error: invalid port '{}'", command)
+            }
+            Self::InvalidTimeout(argument) => {
+                write!(f, "error: invalid timeout '{}'", argument)
             }
         }
     }

@@ -4,22 +4,23 @@ use crate::error::CliError;
 pub(super) enum CliCommand {
     Help,
     PlannedCommand(String),
-    Resolve { host: String },
+    Resolve {
+        host: String,
+    },
+    Check {
+        host: String,
+        port: u16,
+        timeout_ms: u64,
+    },
 }
+
 pub(super) fn parse(args: &[String]) -> Result<CliCommand, CliError> {
-    // if .first() is Some(), then save it to command,
-    // else, return OK()
     let Some(command) = args.first() else {
         return Ok(CliCommand::Help);
     };
 
-    // change from &String to &str / slice
-    // println!("{}", command.as_str());
-
     match command.as_str() {
         "--help" | "-h" => {
-            // if there is extra args (true/Some) after --help or -h then it'll run the block and return Err!
-            // else (false/None), skip the block code
             if let Some(argument) = args.get(1) {
                 return Err(CliError::UnexpectedArgument(argument.clone()));
             }
@@ -35,6 +36,7 @@ pub(super) fn parse(args: &[String]) -> Result<CliCommand, CliError> {
         other => Err(CliError::UnknownCommand(other.to_owned())),
     }
 }
+
 fn parse_resolve(args: &[String]) -> Result<CliCommand, CliError> {
     let Some(host) = args.get(1) else {
         return Err(CliError::MissingArgument("<HOST>".to_owned()));
@@ -54,6 +56,7 @@ fn parse_resolve(args: &[String]) -> Result<CliCommand, CliError> {
 
     Ok(CliCommand::Resolve { host: host.clone() })
 }
+
 fn parse_check(args: &[String]) -> Result<CliCommand, CliError> {
     let Some(host) = args.get(1) else {
         return Err(CliError::MissingArgument("<HOST>".to_owned()));
@@ -75,9 +78,11 @@ fn parse_check(args: &[String]) -> Result<CliCommand, CliError> {
         return Err(CliError::UnknownOption(port.clone()));
     }
 
-    if port.is_empty() {
-        return Err(CliError::MissingArgument("<PORT>".to_owned()));
-    }
+    let port: u16 = port
+        .parse()
+        .map_err(|_| CliError::InvalidPort(port.clone()))?;
+
+    let mut timeout_ms = 3000_u64;
 
     if let Some(option) = args.get(3) {
         if option != "--timeout-ms" {
@@ -92,17 +97,22 @@ fn parse_check(args: &[String]) -> Result<CliCommand, CliError> {
             return Err(CliError::UnknownOption(value.clone()));
         }
 
-        if value.is_empty() {
-            return Err(CliError::MissingArgument("<MS>".to_owned()));
-        }
+        timeout_ms = value
+            .parse()
+            .map_err(|_| CliError::InvalidTimeout(value.clone()))?;
 
         if let Some(extra) = args.get(5) {
             return Err(classify_extra_argument(extra));
         }
     }
 
-    Ok(CliCommand::PlannedCommand("check".to_owned()))
+    Ok(CliCommand::Check {
+        host: host.clone(),
+        port,
+        timeout_ms,
+    })
 }
+
 fn classify_extra_argument(argument: &str) -> CliError {
     if argument.starts_with('-') && argument != "--timeout-ms" {
         CliError::UnknownOption(argument.to_owned())
