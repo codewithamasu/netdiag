@@ -51,18 +51,18 @@ pub(super) fn run() -> ExitCode {
             let mut results = Vec::new();
 
             for ip in resolution.addresses {
-                let remaining = match timeout.checked_sub(start.elapsed()) {
-                    Some(remaining) if !remaining.is_zero() => remaining,
-                    _ => {
-                        results.push(tcp::ConnectionResult {
-                            address: std::net::SocketAddr::new(ip, port),
-                            status: tcp::ConnectionStatus::Skipped,
-                        });
-                        continue;
-                    }
-                };
+                // let remaining = match timeout.checked_sub(start.elapsed()) {
+                //     Some(remaining) if !remaining.is_zero() => remaining,
+                //     _ => {
+                //         results.push(tcp::ConnectionResult {
+                //             address: std::net::SocketAddr::new(ip, port),
+                //             status: tcp::ConnectionStatus::Skipped,
+                //         });
+                //         continue;
+                //     }
+                // };
 
-                let result = tcp::check_connection(ip, port, remaining);
+                let result = tcp::check_connection(ip, port, timeout);
                 results.push(result);
             }
 
