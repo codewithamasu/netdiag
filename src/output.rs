@@ -16,8 +16,9 @@ COMMANDS:
     check <HOST> <PORT>        Check TCP connectivity
 
 OPTIONS:
-    --timeout-ms <MS>          TCP connection timeout (default: 3000)
+    --timeout-ms <MS>          TCP connection timeout per address (default: 3000 ms, range: 1–60000 ms)
     -h, --help                 Print help information
+
 "#,
         env!("CARGO_PKG_VERSION")
     );

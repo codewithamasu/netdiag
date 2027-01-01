@@ -101,6 +101,10 @@ fn parse_check(args: &[String]) -> Result<CliCommand, CliError> {
             .parse()
             .map_err(|_| CliError::InvalidTimeout(value.clone()))?;
 
+        let range = 1..=60000;
+        if !range.contains(&timeout_ms) {
+            return Err(CliError::InvalidTimeout(value.clone()));
+        }
         if let Some(extra) = args.get(5) {
             return Err(classify_extra_argument(extra));
         }
